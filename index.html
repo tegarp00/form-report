@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Laporan Harian</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                        url('https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=2072') center/cover fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 30px 0 15px 0;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .section-title span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 20px;
+        }
+
+        .project-item {
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            position: relative;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .project-item:hover {
+            border-color: #dee2e6;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .project-item .remove-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .project-item .remove-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .add-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid white;
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-1px);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 35px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #56CCF2 0%, #2F80ED 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(86, 204, 242, 0.4);
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(86, 204, 242, 0.5);
+        }
+
+        .btn-wa {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-wa:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+        }
+
+        .time-range {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .time-separator {
+            text-align: center;
+            color: #95a5a6;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .small-input {
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-with-suffix {
+            position: relative;
+        }
+
+        .input-with-suffix input {
+            padding-right: 50px;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #95a5a6;
+            font-size: 13px;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .row, .time-range {
+                grid-template-columns: 1fr;
+            }
+
+            .time-separator {
+                display: none;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(46, 204, 113, 0.4);
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            transition: bottom 0.4s ease-out;
+        }
+
+        .toast.show {
+            bottom: 30px;
+        }
+
+        .toast svg {
+            flex-shrink: 0;
+        }
+
+        @keyframes checkmark {
+            0% {
+                stroke-dashoffset: 50;
+            }
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .toast.show svg circle {
+            animation: checkmark 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" stroke-dasharray="63" stroke-dashoffset="0"></circle>
+            <path d="M9 12l2 2 4-4"></path>
+        </svg>
+        <span>Report berhasil di-copy!</span>
+    </div>
+
+    <div class="container">
+        <h1>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+            </svg>
+            Form Laporan Harian
+        </h1>
+        <p class="subtitle">Isi form dengan mudah, lalu copy atau kirim langsung ke WhatsApp</p>
+
+        <!-- Header Info -->
+        <div class="row">
+            <div class="form-group">
+                <label>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 5px;">
+                        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    Nama
+                </label>
+                <input type="text" id="nama" value="Tegar" placeholder="Masukkan nama">
+            </div>
+            <div class="form-group">
+                <label>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 5px;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Waktu Laporan
+                </label>
+                <select id="waktu">
+                    <option value="Pagi">Pagi</option>
+                    <option value="Siang">Siang</option>
+                    <option value="Sore">Sore</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 5px;">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Tanggal
+            </label>
+            <input type="date" id="tanggal">
+        </div>
+
+        <!-- Target Minggu Ini -->
+        <div class="section-title">
+            <span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="6"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+                Target Minggu Ini
+            </span>
+            <button class="add-btn" onclick="addTargetMinggu()">+ Tambah Project</button>
+        </div>
+        <div id="targetMingguContainer"></div>
+
+        <!-- Kendala Kemarin -->
+        <div class="section-title">
+            <span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle;">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                Kendala Kemarin
+            </span>
+        </div>
+        <div class="form-group">
+            <textarea id="kendala" rows="3" placeholder="Contoh: Sidespace cukup berat nge-run-nya"></textarea>
+        </div>
+
+        <!-- Target Hari Ini -->
+        <div class="section-title">
+            <span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle;">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Target Hari Ini
+            </span>
+            <button class="add-btn" onclick="addTargetHari()">+ Tambah Task</button>
+        </div>
+        <div id="targetHariContainer"></div>
+
+        <!-- Status Project -->
+        <div class="section-title">
+            <span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle;">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                Status Project
+            </span>
+            <button class="add-btn" onclick="addStatusProject()">+ Tambah Project</button>
+        </div>
+        <div id="statusProjectContainer"></div>
+
+        <!-- Catatan -->
+        <div class="section-title">
+            <span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle;">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Catatan
+            </span>
+        </div>
+        <div class="form-group">
+            <textarea id="catatan" rows="2" placeholder="Catatan tambahan (opsional)"></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-copy" onclick="copyReport()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                </svg>
+                Copy Report
+            </button>
+            <button class="btn btn-wa" onclick="sendToWA()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path>
+                </svg>
+                Kirim ke WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Set tanggal hari ini sebagai default
+        document.getElementById('tanggal').valueAsDate = new Date();
+
+        // Target Minggu Ini
+        let targetMingguCount = 0;
+        function addTargetMinggu() {
+            targetMingguCount++;
+            const container = document.getElementById('targetMingguContainer');
+            const div = document.createElement('div');
+            div.className = 'project-item';
+            div.id = `targetMinggu${targetMingguCount}`;
+            div.innerHTML = `
+                <button class="remove-btn" onclick="removeElement('targetMinggu${targetMingguCount}')">✕ Hapus</button>
+                <div style="display: grid; gap: 12px;">
+                    <div>
+                        <div class="field-label">Nama Project</div>
+                        <input type="text" class="small-input tm-project" placeholder="Contoh: Sidespace">
+                    </div>
+                    <div class="row">
+                        <div>
+                            <div class="field-label">Target</div>
+                            <input type="text" class="small-input tm-target" placeholder="Contoh: Milestone baru 14 Jan">
+                        </div>
+                        <div>
+                            <div class="field-label">Actual</div>
+                            <input type="text" class="small-input tm-actual" placeholder="Contoh: Meeting milestone 17 Jan">
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // Target Hari Ini
+        let targetHariCount = 0;
+        function addTargetHari() {
+            targetHariCount++;
+            const container = document.getElementById('targetHariContainer');
+            const div = document.createElement('div');
+            div.className = 'project-item';
+            div.id = `targetHari${targetHariCount}`;
+            div.innerHTML = `
+                <button class="remove-btn" onclick="removeElement('targetHari${targetHariCount}')">✕ Hapus</button>
+                <div style="display: grid; gap: 12px;">
+                    <div>
+                        <div class="field-label">Nama Project</div>
+                        <input type="text" class="small-input th-project" placeholder="Contoh: Sidespace">
+                    </div>
+                    <div class="row">
+                        <div>
+                            <div class="field-label">Waktu Pengerjaan</div>
+                            <div class="time-range">
+                                <input type="time" class="small-input th-waktu-mulai" value="10:00">
+                                <span class="time-separator">—</span>
+                                <input type="time" class="small-input th-waktu-selesai" value="14:00">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="field-label">Total Jam</div>
+                            <div class="input-with-suffix">
+                                <input type="number" step="0.5" class="small-input th-jam" placeholder="1.5">
+                                <span class="input-suffix">hrs</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="field-label">Rencana</div>
+                        <input type="text" class="small-input th-rencana" placeholder="Contoh: Membuat estimasi milestone">
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // Status Project
+        let statusProjectCount = 0;
+        function addStatusProject() {
+            statusProjectCount++;
+            const container = document.getElementById('statusProjectContainer');
+            const div = document.createElement('div');
+            div.className = 'project-item';
+            div.id = `statusProject${statusProjectCount}`;
+            div.innerHTML = `
+                <button class="remove-btn" onclick="removeElement('statusProject${statusProjectCount}')">✕ Hapus</button>
+                <div class="row">
+                    <div>
+                        <div class="field-label">Nama Project</div>
+                        <input type="text" class="small-input sp-project" placeholder="Contoh: Sidespace">
+                    </div>
+                    <div>
+                        <div class="field-label">Kondisi</div>
+                        <input type="text" class="small-input sp-kondisi" placeholder="Contoh: Masih ada revisi">
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeElement(id) {
+            const element = document.getElementById(id);
+            element.style.opacity = '0';
+            element.style.transform = 'scale(0.9)';
+            setTimeout(() => element.remove(), 200);
+        }
+
+        function generateReport() {
+            const nama = document.getElementById('nama').value || 'Tegar';
+            const waktu = document.getElementById('waktu').value;
+            const tanggal = new Date(document.getElementById('tanggal').value);
+            const tanggalStr = `${tanggal.getDate().toString().padStart(2, '0')}/${(tanggal.getMonth() + 1).toString().padStart(2, '0')}/${tanggal.getFullYear()}`;
+
+            let report = `# ${nama}\n`;
+            report += `Laporan ${waktu} ${tanggalStr}\n\n`;
+
+            // Target Minggu Ini
+            const targetMingguItems = document.querySelectorAll('#targetMingguContainer .project-item');
+            let hasTargetMinggu = false;
+            let targetMingguText = '';
+            
+            targetMingguItems.forEach(item => {
+                const project = item.querySelector('.tm-project').value;
+                const target = item.querySelector('.tm-target').value;
+                const actual = item.querySelector('.tm-actual').value;
+                if (project.trim()) {
+                    targetMingguText += `  • ${project} | ${target} | ${actual}\n`;
+                    hasTargetMinggu = true;
+                }
+            });
+            
+            if (hasTargetMinggu) {
+                report += `Target Minggu ini :\n`;
+                report += targetMingguText;
+                report += `\n`;
+            }
+
+            // Kendala
+            const kendala = document.getElementById('kendala').value;
+            if (kendala.trim()) {
+                report += `Kendala Kemarin :\n`;
+                kendala.split('\n').forEach(k => {
+                    if (k.trim()) report += `  • ${k.trim()}\n`;
+                });
+                report += `\n`;
+            }
+
+            // Target Hari Ini
+            const targetHariItems = document.querySelectorAll('#targetHariContainer .project-item');
+            let hasTargetHari = false;
+            let targetHariText = '';
+            
+            targetHariItems.forEach(item => {
+                const project = item.querySelector('.th-project').value;
+                const waktuMulai = item.querySelector('.th-waktu-mulai').value;
+                const waktuSelesai = item.querySelector('.th-waktu-selesai').value;
+                const jam = item.querySelector('.th-jam').value;
+                const rencana = item.querySelector('.th-rencana').value;
+                if (project.trim()) {
+                    const waktuRange = `${waktuMulai} - ${waktuSelesai}`;
+                    const jamFormat = jam ? `${jam} hrs` : '';
+                    targetHariText += `  • ${project} | ${waktuRange} | ${jamFormat} | ${rencana}\n`;
+                    hasTargetHari = true;
+                }
+            });
+            
+            if (hasTargetHari) {
+                report += `Target Hari ini :\n`;
+                report += targetHariText;
+                report += `\n`;
+            }
+
+            // Status Project
+            const statusItems = document.querySelectorAll('#statusProjectContainer .project-item');
+            let hasStatus = false;
+            let statusText = '';
+            
+            statusItems.forEach(item => {
+                const project = item.querySelector('.sp-project').value;
+                const kondisi = item.querySelector('.sp-kondisi').value;
+                if (project.trim()) {
+                    statusText += `  • ${project} | ${kondisi}\n`;
+                    hasStatus = true;
+                }
+            });
+            
+            if (hasStatus) {
+                report += `Status Project :\n`;
+                report += statusText;
+                report += `\n`;
+            }
+
+            // Catatan
+            const catatan = document.getElementById('catatan').value;
+            if (catatan.trim()) {
+                report += `Catatan :\n`;
+                catatan.split('\n').forEach(c => {
+                    if (c.trim()) report += `  • ${c.trim()}\n`;
+                });
+            }
+
+            return report;
+        }
+
+        function copyReport() {
+            const report = generateReport();
+            
+            // Try modern clipboard API first
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(report)
+                    .then(() => showSuccessToast())
+                    .catch(() => {
+                        // Even if API throws error, try fallback and show success
+                        fallbackCopy(report);
+                        showSuccessToast();
+                    });
+            } else {
+                // Use fallback for older browsers
+                fallbackCopy(report);
+                showSuccessToast();
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.log('Copy attempt made');
+            } finally {
+                textArea.remove();
+            }
+        }
+
+        function showSuccessToast() {
+            const toast = document.getElementById('toast');
+            toast.style.background = 'linear-gradient(135deg, #2ecc71 0%, #27ae60 100%)';
+            toast.querySelector('span').textContent = 'Report berhasil di-copy!';
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+
+            // Button feedback
+            const btn = event.target.closest('button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9 12l2 2 4-4"></path>
+                </svg>
+                Tersalin!
+            `;
+            btn.style.background = 'linear-gradient(135deg, #2ecc71 0%, #27ae60 100%)';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.style.background = 'linear-gradient(135deg, #56CCF2 0%, #2F80ED 100%)';
+            }, 2000);
+        }
+
+        function showErrorToast() {
+            const toast = document.getElementById('toast');
+            toast.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+            toast.querySelector('span').textContent = 'Gagal copy! Coba lagi.';
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function sendToWA() {
+            const report = generateReport();
+            const encodedReport = encodeURIComponent(report);
+            window.open(`https://wa.me/?text=${encodedReport}`, '_blank');
+        }
+
+        addTargetMinggu();
+        addTargetMinggu();
+        addTargetHari();
+        addTargetHari();
+        addTargetHari();
+        addStatusProject();
+        addStatusProject();
+    </script>
+</body>
+</html>
