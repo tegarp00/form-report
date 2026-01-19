@@ -227,7 +227,7 @@
         }
 
         .input-with-suffix input {
-            padding-right: 50px;
+            padding-right: 90px;
         }
 
         .input-suffix {
@@ -239,6 +239,35 @@
             font-size: 13px;
             font-weight: 600;
             pointer-events: none;
+        }
+
+        .toggle-auto-btn {
+            position: absolute;
+            right: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .toggle-auto-btn:hover {
+            background: #2980b9;
+        }
+
+        .toggle-auto-btn.manual {
+            background: #e67e22;
+        }
+
+        .toggle-auto-btn.manual:hover {
+            background: #d35400;
         }
 
         textarea {
@@ -383,7 +412,24 @@
                 </svg>
                 Tanggal
             </label>
-            <input type="date" id="tanggal">
+            <input type="date" id="tanggal" onchange="updateDayOfWeek()">
+        </div>
+
+        <div class="form-group">
+            <label>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-right: 5px;">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Hari Kerja
+            </label>
+            <select id="hariKerja" onchange="recalculateAllDurations()">
+                <option value="senin-kamis">Senin - Kamis (Istirahat 12:00-13:00)</option>
+                <option value="jumat">Jumat (Istirahat 12:00-13:30)</option>
+                <option value="sabtu">Sabtu (Istirahat 12:00-13:00)</option>
+            </select>
         </div>
 
         <!-- Target Minggu Ini -->
@@ -478,7 +524,37 @@
 
     <script>
         // Set tanggal hari ini sebagai default
-        document.getElementById('tanggal').valueAsDate = new Date();
+        const today = new Date();
+        document.getElementById('tanggal').valueAsDate = today;
+        
+        // Auto set hari kerja based on date
+        updateDayOfWeek();
+
+        function updateDayOfWeek() {
+            const tanggal = new Date(document.getElementById('tanggal').value);
+            const dayOfWeek = tanggal.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+            const hariKerjaSelect = document.getElementById('hariKerja');
+            
+            if (dayOfWeek === 5) { // Friday
+                hariKerjaSelect.value = 'jumat';
+            } else if (dayOfWeek === 6) { // Saturday
+                hariKerjaSelect.value = 'sabtu';
+            } else {
+                hariKerjaSelect.value = 'senin-kamis';
+            }
+            
+            recalculateAllDurations();
+        }
+
+        function recalculateAllDurations() {
+            const allItems = document.querySelectorAll('#targetHariContainer .project-item');
+            allItems.forEach(item => {
+                const mulaiInput = item.querySelector('.th-waktu-mulai');
+                if (mulaiInput) {
+                    calculateDuration(mulaiInput);
+                }
+            });
+        }
 
         // Target Minggu Ini
         let targetMingguCount = 0;
@@ -529,15 +605,16 @@
                         <div>
                             <div class="field-label">Waktu Pengerjaan</div>
                             <div class="time-range">
-                                <input type="time" class="small-input th-waktu-mulai" value="10:00">
+                                <input type="time" class="small-input th-waktu-mulai" value="10:00" onchange="calculateDuration(this)">
                                 <span class="time-separator">—</span>
-                                <input type="time" class="small-input th-waktu-selesai" value="14:00">
+                                <input type="time" class="small-input th-waktu-selesai" value="14:00" onchange="calculateDuration(this)">
                             </div>
                         </div>
                         <div>
                             <div class="field-label">Total Jam</div>
                             <div class="input-with-suffix">
-                                <input type="number" step="0.5" class="small-input th-jam" placeholder="1.5">
+                                <input type="text" class="small-input th-jam" placeholder="Auto" readonly style="background: #f8f9fa; cursor: not-allowed;" data-mode="auto">
+                                <button type="button" class="toggle-auto-btn" onclick="toggleAutoManual(this)" title="Klik untuk edit manual">AUTO</button>
                                 <span class="input-suffix">hrs</span>
                             </div>
                         </div>
@@ -549,6 +626,92 @@
                 </div>
             `;
             container.appendChild(div);
+            
+            // Calculate initial duration
+            const mulaiInput = div.querySelector('.th-waktu-mulai');
+            calculateDuration(mulaiInput);
+        }
+
+        function calculateDuration(input) {
+            const container = input.closest('.project-item');
+            const mulai = container.querySelector('.th-waktu-mulai').value;
+            const selesai = container.querySelector('.th-waktu-selesai').value;
+            const jamInput = container.querySelector('.th-jam');
+            
+            // Only calculate if in auto mode
+            if (jamInput.dataset.mode !== 'auto') return;
+            
+            if (mulai && selesai) {
+                const [hMulai, mMulai] = mulai.split(':').map(Number);
+                const [hSelesai, mSelesai] = selesai.split(':').map(Number);
+                
+                let startMinutes = hMulai * 60 + mMulai;
+                let endMinutes = hSelesai * 60 + mSelesai;
+                
+                // Handle next day scenario
+                if (endMinutes < startMinutes) {
+                    endMinutes += 24 * 60;
+                }
+                
+                let totalMinutes = endMinutes - startMinutes;
+                
+                // Determine break time based on hari kerja
+                const hariKerja = document.getElementById('hariKerja').value;
+                const breakStart = 12 * 60; // 12:00 in minutes
+                let breakEnd;
+                
+                if (hariKerja === 'jumat') {
+                    breakEnd = 13.5 * 60; // 13:30
+                } else {
+                    breakEnd = 13 * 60; // 13:00 (Senin-Kamis & Sabtu)
+                }
+                
+                // Check if work time overlaps with break time
+                if (endMinutes > breakStart && startMinutes < breakEnd) {
+                    const overlapStart = Math.max(startMinutes, breakStart);
+                    const overlapEnd = Math.min(endMinutes, breakEnd);
+                    const breakMinutes = overlapEnd - overlapStart;
+                    totalMinutes -= breakMinutes;
+                }
+                
+                const hours = totalMinutes / 60;
+                
+                // Format to 1 decimal if needed, otherwise show whole number
+                jamInput.value = hours % 1 === 0 ? hours : hours.toFixed(1);
+            }
+        }
+
+        function toggleAutoManual(btn) {
+            const container = btn.closest('.input-with-suffix');
+            const jamInput = container.querySelector('.th-jam');
+            
+            if (jamInput.dataset.mode === 'auto') {
+                // Switch to manual
+                jamInput.dataset.mode = 'manual';
+                jamInput.removeAttribute('readonly');
+                jamInput.style.background = 'white';
+                jamInput.style.cursor = 'text';
+                jamInput.type = 'number';
+                jamInput.step = '0.5';
+                btn.textContent = 'EDIT';
+                btn.classList.add('manual');
+                btn.title = 'Klik untuk kembali ke auto';
+            } else {
+                // Switch to auto
+                jamInput.dataset.mode = 'auto';
+                jamInput.setAttribute('readonly', true);
+                jamInput.style.background = '#f8f9fa';
+                jamInput.style.cursor = 'not-allowed';
+                jamInput.type = 'text';
+                btn.textContent = 'AUTO';
+                btn.classList.remove('manual');
+                btn.title = 'Klik untuk edit manual';
+                
+                // Recalculate
+                const projectItem = btn.closest('.project-item');
+                const mulaiInput = projectItem.querySelector('.th-waktu-mulai');
+                calculateDuration(mulaiInput);
+            }
         }
 
         // Status Project
@@ -761,6 +924,7 @@
             window.open(`https://wa.me/?text=${encodedReport}`, '_blank');
         }
 
+        // item default
         addTargetMinggu();
         addTargetMinggu();
         addTargetHari();
